@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardex Conveyor Monitor</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<main>
+<h1>Guardex Conveyor Monitor</h1>
+<section>
+  <h2>Source</h2>
+  <div class="controls">
+    <label>Video <select id="video-id"></select></label>
+    <label>Upload <input id="file" type="file" accept=".mp4,.avi,.mov,.mkv,.webm"></label>
+    <button id="upload">Upload video</button>
+    <label>Mode <select id="kind"><option value="offline">Process video</option><option value="replay">Replay in real time</option><option value="webcam">Webcam</option><option value="rtsp">RTSP camera</option></select></label>
+    <label id="camera-label" hidden>Backend camera index <input id="camera" type="number" min="0" max="63" value="0"></label>
+    <label id="url-label" hidden>RTSP URL <input id="url" type="url" placeholder="rtsp://camera/stream"></label>
+    <label><input id="record" type="checkbox"> Record live output</label>
+  </div>
+  <div class="controls">
+    <button id="start">Start</button><button id="pause" disabled>Pause</button><button id="resume" disabled>Resume</button>
+    <button id="stop" disabled>Stop</button><button id="reset" disabled>Reset</button>
+    <progress id="progress" max="100" value="0"></progress>
+    <output id="status" aria-live="polite">Ready</output>
+  </div>
+  <p id="error" role="alert"></p>
+</section>
+<div class="layout">
+  <section class="monitor">
+    <h2>Video</h2>
+    <img id="live" hidden alt="Live annotated conveyor feed">
+    <video id="player" controls playsinline hidden></video>
+    <p id="empty">Start a session to view the annotated feed.</p>
+    <nav id="downloads" aria-label="Session downloads"></nav>
+  </section>
+  <section>
+    <h2>Measurements</h2>
+    <dl><dt>Objects counted</dt><dd id="count">—</dd><dt>Belt speed</dt><dd id="belt">—</dd>
+    <dt>Belt state</dt><dd id="belt-state">—</dd><dt>Active objects</dt><dd id="active">—</dd>
+    <dt>Processing FPS</dt><dd id="fps">—</dd><dt>Source FPS</dt><dd id="source-fps">—</dd>
+    <dt>Latency</dt><dd id="latency">—</dd><dt>Calibration</dt><dd id="unit">—</dd></dl>
+    <div class="table"><table><thead><tr><th>ID</th><th>Label</th><th>Speed</th><th>Confidence</th><th>Counted</th></tr></thead><tbody id="objects"></tbody></table></div>
+  </section>
+</div>
+<section>
+  <h2>Configuration</h2>
+  <div class="controls">
+    <label>Detector <select id="detector"><option>auto</option><option>hybrid</option><option>yolo</option><option>foreground</option></select></label>
+    <label>Confidence <input id="confidence" type="number" min=".01" max=".99" step=".01"></label>
+    <label>Inference size <input id="image-size" type="number" min="160" max="960" step="32"></label>
+    <label>Direction <select id="direction"><option value="left_to_right">Left to right</option><option value="right_to_left">Right to left</option><option value="top_to_bottom">Top to bottom</option><option value="bottom_to_top">Bottom to top</option></select></label>
+    <label><input id="debug" type="checkbox"> Debug overlay</label>
+    <button id="save">Save as default</button>
+  </div>
+  <h3>Calibration and regions</h3>
+  <div class="controls">
+    <button id="reference">Load reference frame</button><label>Edit <select id="edit"><option value="roi">Conveyor polygon</option><option value="belt_roi">Belt motion polygon</option><option value="line">Counting line</option><option value="calibration_points">Calibration points</option></select></label>
+    <button id="clear">Clear selected points</button>
+    <label>Visible length (cm) <input id="length" type="number" min=".01" step="any"></label>
+    <label>Belt width (cm) <input id="width" type="number" min=".01" step="any"></label>
+  </div>
+  <p>Click vertices in perimeter order. For physical calibration, click four corners starting at the upstream corner nearest the top of the image, then the corresponding downstream corner, then the other downstream and upstream corners.</p>
+  <canvas id="canvas" hidden aria-label="Reference frame for calibration"></canvas>
+</section>
+</main>
+</body>
+</html>
